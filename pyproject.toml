@@ -1,0 +1,20 @@
+[project]
+name = "ctf-oracle-agent"
+version = "0.1.0"
+description = "Local Ollama-powered agent for Oracle Database CTF training tasks."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi>=0.116.0",
+  "oracledb>=2.4.0",
+  "python-dotenv>=1.0.1",
+  "requests>=2.32.0",
+  "uvicorn>=0.35.0",
+]
+
+[project.scripts]
+ctf-oracle-agent = "ctf_oracle_agent.cli:main"
+ctf-oracle-web = "ctf_oracle_agent.webapp:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

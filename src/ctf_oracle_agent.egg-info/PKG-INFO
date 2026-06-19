@@ -1,0 +1,78 @@
+Metadata-Version: 2.4
+Name: ctf-oracle-agent
+Version: 0.1.0
+Summary: Local Ollama-powered agent for Oracle Database CTF training tasks.
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+Requires-Dist: oracledb>=2.4.0
+Requires-Dist: python-dotenv>=1.0.1
+Requires-Dist: requests>=2.32.0
+
+# CTF Oracle Agent
+
+Локальный каркас ИИ-агента для Oracle Database CTF-задач: SQL, пользователи, роли,
+привилегии, профили, tablespace и получение флага из `CTF.CTF_FLAG`.
+
+## Что внутри
+
+- `OllamaClient` - отправляет запросы в локальную модель `llama3`.
+- `OracleTool` - выполняет SQL через `python-oracledb`.
+- `OracleCtfAgent` - цикл: задача -> действие модели -> SQL -> наблюдение -> следующий шаг.
+- Промпт с правилами Oracle CTF и примерами из ваших PDF.
+
+## Установка
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+Отредактируйте `.env`: укажите `ORACLE_DSN`, `ORACLE_USER`, `ORACLE_PASSWORD`.
+Для Oracle AI Database Free официальный quick start использует PDB-подключение
+`localhost:1521/FREEPDB1`, оно уже стоит в `.env.example`.
+
+Проверьте Ollama:
+
+```bash
+ollama serve
+ollama list
+```
+
+## Запуск
+
+```bash
+python -m ctf_oracle_agent.cli --task-file examples/task_variant_1.txt
+```
+
+Или передайте задачу напрямую:
+
+```bash
+python -m ctf_oracle_agent.cli "Разблокируйте пользователя compromised_user..."
+```
+
+## Важная идея
+
+Модель не обучается с нуля. Она получает строгий системный промпт, историю
+наблюдений и доступ к одному инструменту `run_sql`. Ошибки Oracle возвращаются
+модели как наблюдения, после чего агент пробует исправить SQL.
+
+## Типовой ход решения
+
+1. Разблокировать `compromised_user`.
+2. Найти логин и пароль в таблице `credentials`.
+3. Переподключиться под найденной учетной записью, если задание этого требует.
+4. Создать `CTF_TABLESPACE`.
+5. Создать `CTF_PROFILE`.
+6. Создать `CTF_ROLE IDENTIFIED BY ctf_role`.
+7. Создать `CTF_STUDENT`.
+8. Выдать `CREATE SESSION`.
+9. Назначить роль без default.
+10. Выдать через роль `SELECT ON CTF.CTF_FLAG`.
+11. Под `CTF_STUDENT` активировать роль и получить флаг.
+
+## Безопасность
+
+Этот проект рассчитан на учебную Oracle CTF-среду. Не направляйте агента на
+чужие базы данных или внешние цели без разрешения.

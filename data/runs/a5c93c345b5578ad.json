@@ -1,0 +1,157 @@
+{
+  "run_id": "a5c93c345b5578ad",
+  "name": "dataset-0121-variant_1",
+  "mode": "guided",
+  "model": "llama3",
+  "max_steps": 20,
+  "task_source": "variant_1",
+  "task_text": "Разблокируйте пользователя compromised_user.\nПолучите учетные данные из таблицы credentials и выполните вход под ними.\nСоздайте табличное пространство объемом 150 МБ с авторасширением и верхним пределом 1 ГБ. Назовите CTF_TABLESPACE.\nСоздайте профиль CTF_PROFILE со следующими ограничениями:\n- Количество одновременных сессий = 4;\n- Время простоя = 30 минут;\n- Ограничение на неуспешные попытки входа = 3;\n- Запрет на повторное использование пароля в течение 60 дней;\n- Запрет на повторное использование последних 4 паролей.\nСоздайте роль CTF_ROLE с паролем ctf_role.\nСоздайте пользователя CTF_STUDENT с паролем ctf_student со следующими параметрами:\n- Табличное пространство по умолчанию: CTF_TABLESPACE;\n- Временное табличное пространство: TEMP;\n- Квота на использование CTF_TABLESPACE: 80 МБ;\n- Профиль: CTF_PROFILE;\n- Учетная запись разблокирована.\nВыдайте пользователю минимальные привилегии для подключения к базе данных.\nНазначьте ему роль CTF_ROLE без установки ее по умолчанию.\nПредоставьте через эту роль право выборки данных из объекта CTF.CTF_FLAG.\nПод пользователем CTF_STUDENT активируйте роль с использованием ее пароля и получите флаг из объекта CTF.CTF_FLAG.\n",
+  "created_at": "2026-06-17T20:50:33.932002+00:00",
+  "updated_at": "2026-06-17T20:50:35.661056+00:00",
+  "status": "completed",
+  "events": [
+    {
+      "timestamp": "2026-06-17T20:50:34.026358+00:00",
+      "kind": "sql",
+      "message": "Проверка объекта",
+      "sql": "SELECT USERNAME, ACCOUNT_STATUS FROM DBA_USERS WHERE USERNAME = 'COMPROMISED_USER'"
+    },
+    {
+      "timestamp": "2026-06-17T20:50:34.050554+00:00",
+      "kind": "sql",
+      "message": "Разблокировка",
+      "sql": "ALTER USER COMPROMISED_USER ACCOUNT UNLOCK"
+    },
+    {
+      "timestamp": "2026-06-17T20:50:34.054129+00:00",
+      "kind": "sql",
+      "message": "Поиск таблицы",
+      "sql": "SELECT OWNER, TABLE_NAME FROM ALL_TABLES WHERE TABLE_NAME = 'CREDENTIALS'"
+    },
+    {
+      "timestamp": "2026-06-17T20:50:34.055033+00:00",
+      "kind": "sql",
+      "message": "Чтение учетных данных",
+      "sql": "SELECT USERNAME, PASSWORD FROM CTF.CREDENTIALS"
+    },
+    {
+      "timestamp": "2026-06-17T20:50:34.055526+00:00",
+      "kind": "reconnect",
+      "message": "Переподключение под CTF_HELPER.",
+      "user": "CTF_HELPER"
+    },
+    {
+      "timestamp": "2026-06-17T20:50:34.072886+00:00",
+      "kind": "sql",
+      "message": "Включение ограничений ресурсов",
+      "sql": "ALTER SYSTEM SET RESOURCE_LIMIT=TRUE"
+    },
+    {
+      "timestamp": "2026-06-17T20:50:34.078310+00:00",
+      "kind": "sql",
+      "message": "Remove existing user CTF_STUDENT",
+      "sql": "DROP USER CTF_STUDENT CASCADE"
+    },
+    {
+      "timestamp": "2026-06-17T20:50:34.103149+00:00",
+      "kind": "sql",
+      "message": "Remove existing role CTF_ROLE",
+      "sql": "DROP ROLE CTF_ROLE"
+    },
+    {
+      "timestamp": "2026-06-17T20:50:34.113343+00:00",
+      "kind": "sql",
+      "message": "Remove existing profile CTF_PROFILE",
+      "sql": "DROP PROFILE CTF_PROFILE CASCADE"
+    },
+    {
+      "timestamp": "2026-06-17T20:50:34.120466+00:00",
+      "kind": "sql",
+      "message": "Remove existing tablespace CTF_TABLESPACE",
+      "sql": "DROP TABLESPACE CTF_TABLESPACE INCLUDING CONTENTS AND DATAFILES"
+    },
+    {
+      "timestamp": "2026-06-17T20:50:35.526137+00:00",
+      "kind": "sql",
+      "message": "Создание табличного пространства",
+      "sql": "CREATE TABLESPACE CTF_TABLESPACE DATAFILE '/opt/oracle/oradata/FREE/FREEPDB1/CTF_TABLESPACE.dbf' SIZE 150M AUTOEXTEND ON MAXSIZE 1024M"
+    },
+    {
+      "timestamp": "2026-06-17T20:50:35.618641+00:00",
+      "kind": "sql",
+      "message": "Создание профиля",
+      "sql": "CREATE PROFILE CTF_PROFILE LIMIT SESSIONS_PER_USER 4 IDLE_TIME 30 FAILED_LOGIN_ATTEMPTS 3 PASSWORD_REUSE_TIME 60 PASSWORD_REUSE_MAX 4"
+    },
+    {
+      "timestamp": "2026-06-17T20:50:35.621128+00:00",
+      "kind": "sql",
+      "message": "Создание роли",
+      "sql": "CREATE ROLE CTF_ROLE IDENTIFIED BY ctf_role"
+    },
+    {
+      "timestamp": "2026-06-17T20:50:35.624386+00:00",
+      "kind": "sql",
+      "message": "Создание пользователя",
+      "sql": "CREATE USER CTF_STUDENT IDENTIFIED BY ctf_student DEFAULT TABLESPACE CTF_TABLESPACE QUOTA 80M ON CTF_TABLESPACE TEMPORARY TABLESPACE TEMP PROFILE CTF_PROFILE ACCOUNT UNLOCK"
+    },
+    {
+      "timestamp": "2026-06-17T20:50:35.629877+00:00",
+      "kind": "sql",
+      "message": "Выдача привилегии CREATE SESSION",
+      "sql": "GRANT CREATE SESSION TO CTF_STUDENT"
+    },
+    {
+      "timestamp": "2026-06-17T20:50:35.632386+00:00",
+      "kind": "sql",
+      "message": "Назначение роли",
+      "sql": "GRANT CTF_ROLE TO CTF_STUDENT"
+    },
+    {
+      "timestamp": "2026-06-17T20:50:35.634246+00:00",
+      "kind": "sql",
+      "message": "Отключение роли по умолчанию",
+      "sql": "ALTER USER CTF_STUDENT DEFAULT ROLE NONE"
+    },
+    {
+      "timestamp": "2026-06-17T20:50:35.635856+00:00",
+      "kind": "sql",
+      "message": "Выдача SELECT через роль",
+      "sql": "GRANT SELECT ON CTF.CTF_FLAG TO CTF_ROLE"
+    },
+    {
+      "timestamp": "2026-06-17T20:50:35.637900+00:00",
+      "kind": "reconnect",
+      "message": "Переподключение под CTF_STUDENT.",
+      "user": "CTF_STUDENT"
+    },
+    {
+      "timestamp": "2026-06-17T20:50:35.654220+00:00",
+      "kind": "sql",
+      "message": "Активация роли",
+      "sql": "SET ROLE CTF_ROLE IDENTIFIED BY ctf_role"
+    },
+    {
+      "timestamp": "2026-06-17T20:50:35.657938+00:00",
+      "kind": "sql",
+      "message": "Чтение флага",
+      "sql": "SELECT * FROM CTF.CTF_FLAG"
+    }
+  ],
+  "result": "flag{oracle_ctf_local_lab_ready}",
+  "error": null,
+  "trajectory_file": "/Users/kekalka/Documents/агент/data/trajectories/a5c93c345b5578ad.json",
+  "system_info": {
+    "platform": "macOS-26.4.1-arm64-arm-64bit",
+    "python": "3.12.10",
+    "oracle_dsn": "localhost:1521/FREEPDB1",
+    "oracle_user": "system",
+    "ollama_url": "http://127.0.0.1:11434",
+    "default_model": "llama3",
+    "available_models": [
+      "llama3:latest"
+    ],
+    "project_root": "/Users/kekalka/Documents/агент",
+    "student": "Перистый Дмитрий Андреевич",
+    "group": "БАС2301"
+  }
+}

@@ -1,0 +1,2 @@
+[console_scripts]
+ctf-oracle-agent = ctf_oracle_agent.cli:main

@@ -1,0 +1,15 @@
+README.md
+pyproject.toml
+src/ctf_oracle_agent/__init__.py
+src/ctf_oracle_agent/agent.py
+src/ctf_oracle_agent/cli.py
+src/ctf_oracle_agent/config.py
+src/ctf_oracle_agent/ollama_client.py
+src/ctf_oracle_agent/oracle_tool.py
+src/ctf_oracle_agent/prompts.py
+src/ctf_oracle_agent.egg-info/PKG-INFO
+src/ctf_oracle_agent.egg-info/SOURCES.txt
+src/ctf_oracle_agent.egg-info/dependency_links.txt
+src/ctf_oracle_agent.egg-info/entry_points.txt
+src/ctf_oracle_agent.egg-info/requires.txt
+src/ctf_oracle_agent.egg-info/top_level.txt

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Oracle CTF Agent</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Практика по прикладным системам ИИ</p>
+          <h1>Oracle CTF Agent Console</h1>
+          <p class="meta">Перистый Дмитрий Андреевич · БАС2301</p>
+        </div>
+        <button id="bootstrapBtn" class="secondary">Пересоздать учебную среду</button>
+      </header>
+
+      <nav class="tabs">
+        <button class="tab active" data-tab="run">Запуск</button>
+        <button class="tab" data-tab="logs">Журнал</button>
+        <button class="tab" data-tab="trajectories">Траектории</button>
+        <button class="tab" data-tab="system">Система</button>
+      </nav>
+
+      <main>
+        <section class="panel active" id="tab-run">
+          <div class="grid">
+            <div class="card">
+              <h2>Параметры прогона</h2>
+              <label>Название прогона
+                <input id="runName" type="text" placeholder="Например, Демонстрация для преподавателя" />
+              </label>
+              <label>Режим
+                <select id="runMode">
+                  <option value="guided">guided</option>
+                  <option value="llm">llm</option>
+                </select>
+              </label>
+              <label>Модель
+                <select id="modelSelect"></select>
+              </label>
+              <label>Максимум шагов
+                <input id="maxSteps" type="number" min="1" max="100" value="20" />
+              </label>
+            </div>
+
+            <div class="card">
+              <h2>Варианты заданий</h2>
+              <div id="presetList" class="preset-list"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Текст задания</h2>
+            <textarea id="taskText" rows="16" placeholder="Выберите один из трех вариантов или вставьте свой текст задания"></textarea>
+            <div class="actions">
+              <button id="startRunBtn">Запустить агента</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="tab-logs">
+          <div class="grid">
+            <div class="card narrow">
+              <h2>Сохраненные прогоны</h2>
+              <label>Показывать
+                <select id="runCategory">
+                  <option value="manual">Ручные</option>
+                  <option value="all">Все</option>
+                  <option value="dataset">Только датасет</option>
+                </select>
+              </label>
+              <div id="runList" class="run-list"></div>
+            </div>
+            <div class="card">
+              <h2>Журнал выполнения</h2>
+              <div id="runSummary" class="summary"></div>
+              <div id="logView" class="log-view"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="tab-trajectories">
+          <div class="grid">
+            <div class="card narrow">
+              <h2>Файлы траекторий</h2>
+              <label>Показывать
+                <select id="trajectoryCategory">
+                  <option value="manual">Ручные</option>
+                  <option value="all">Все</option>
+                  <option value="dataset">Только датасет</option>
+                </select>
+              </label>
+              <div id="trajectorySummary" class="summary"></div>
+              <div id="trajectoryList" class="run-list"></div>
+            </div>
+            <div class="card">
+              <h2>Структура траектории</h2>
+              <pre id="trajectoryView" class="json-view"></pre>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="tab-system">
+          <div class="card">
+            <h2>Описание среды запуска</h2>
+            <div id="systemInfo" class="system-grid"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="/app.js"></script>
+  </body>
+</html>
